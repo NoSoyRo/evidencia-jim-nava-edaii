@@ -1,6 +1,15 @@
+import os
+import sys
 import pytest
 
-from practicas.practica_05.solucion import Grafo, bfs, bfs_camino, niveles_bfs
+# Intentamos import por paquete (cuando se ejecuta pytest desde la raíz del repo).
+# Si falla (por ejemplo al ejecutar pytest desde la carpeta de la práctica),
+# añadimos la carpeta de la práctica al sys.path e importamos el módulo localmente.
+try:
+    from practicas.practica_05.solucion import Grafo, bfs, bfs_camino, niveles_bfs
+except Exception:
+    sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+    from solucion import Grafo, bfs, bfs_camino, niveles_bfs
 
 
 def build_sample_graph(directed: bool = False):
