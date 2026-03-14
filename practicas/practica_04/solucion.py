@@ -78,7 +78,7 @@ class HashTable:
             suma_ordinales += ord(caracter)
         return suma_ordinales % self.size 
     def insert(self, key: str, value: Any) -> None:
-        indice = self.hash_function(key, self.size)
+        indice = self.hash_function(key)
         bucket = self.table[indice]
 
         #Revisar si la llave ya existe en la cubeta para actualizar su valor
@@ -100,7 +100,7 @@ class HashTable:
         return None #Si no se encontro la llave
     def delete(self, key: str) -> bool:
 
-        indice = self.hash_function(key, self.size)
+        indice = self.hash_function(key)
         bucket = self.table[indice]
 
         #Buscar la llave en bucket
@@ -113,7 +113,7 @@ class HashTable:
       
     def __contains__(self, key: str) -> bool:
         #Para ver si existe la llave
-        indice = self.hash_function(key, self.size)
+        indice = self.hash_function(key)
         bucket = self.table[indice]
 
         for k, v in bucket:
