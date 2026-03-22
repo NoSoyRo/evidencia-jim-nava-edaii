@@ -174,6 +174,7 @@ def inorden(raiz: NodoArbol) -> list:
             _recorrernodos(nodo.izquierdo) 
             _recorrernodos(nodo.derecho) 
             resultado.append(nodo.valor)
+    _recorrernodos(raiz)
     return resultado
 
 
