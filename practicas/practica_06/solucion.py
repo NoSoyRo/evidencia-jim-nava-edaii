@@ -190,6 +190,7 @@ def postorden(raiz: NodoArbol) -> list:
     """
     # TODO: Implementar
     resultado = []
+    
     def _recorrernodos(nodo):
         if nodo is not None:
             _recorrernodos(nodo.izquierdo) 
