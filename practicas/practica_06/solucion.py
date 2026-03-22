@@ -196,7 +196,8 @@ def postorden(raiz: NodoArbol) -> list:
             _recorrernodos(nodo.derecho) 
             resultado.append(nodo.valor) 
 
-
+    _recorrernodos(raiz)
+    return resultado
 def nivel_orden(raiz: NodoArbol) -> list:
     """
     Recorrido por niveles (BFS en árbol).
