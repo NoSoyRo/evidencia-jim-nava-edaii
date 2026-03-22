@@ -43,9 +43,23 @@ def dfs(grafo: Grafo, inicio: int) -> list[int]:
         Lista de vértices en orden de visita DFS
     """
     # TODO: Implementar
-    pass
+    visitados = set()
+    pila = [inicio]
+    resultado = []
 
+    while len(pila) > 0:
+        vertice = pila.pop()
 
+        if vertice not in visitados:
+            visitados.add(vertice)
+            resultado.append(vertice)
+
+            # Agregar vecinos a la pila (en orden inverso para DFS correcto)
+            vecinos = grafo.obtener_vecinos(vertice)
+            for vecino in reversed(vecinos): #Para recorrer los vecinos en el orden corrrecto.
+                if vecino not in visitados:
+                    pila.append(vecino)
+    return resultado
 def dfs_recursivo(grafo: Grafo, inicio: int) -> list[int]:
     """
     DFS recursivo.
@@ -58,8 +72,21 @@ def dfs_recursivo(grafo: Grafo, inicio: int) -> list[int]:
         Lista de vértices en orden de visita DFS
     """
     # TODO: Implementar
-    pass
+    visitados = set()
+    resultado = []
 
+    def dfs_auxiliar(vertice : int):
+
+        visitados.add(vertice)
+        resultado.append(vertice)
+        vecinos = grafo.obtener_vecinos(vertice)
+
+        for vecino in vecinos:
+            if vecino not in visitados:
+                dfs_auxiliar(vecino)
+    
+    dfs_auxiliar(inicio)
+    return resultado
 
 def tiene_ciclo(grafo: Grafo) -> bool:
     """
@@ -72,7 +99,27 @@ def tiene_ciclo(grafo: Grafo) -> bool:
         True si tiene ciclo, False si no
     """
     # TODO: Implementar
-    pass
+    visitados = set()
+
+    #Función auxiliar para DFS con detección de ciclos
+    def dfs_ciclo(vertice: int, padre: int) -> bool:
+        visitados.add(vertice)
+        vecinos = grafo.obtener_vecinos(vertice)
+
+        for vecino in vecinos:
+            if vecino not in visitados:
+                if dfs_ciclo(vecino, vertice):
+                    return True
+            elif vecino != padre: #Si el vecino ya fue visitado y no es el padre, entonces hay un ciclo
+                return True
+        return False
+    
+    for vertice in grafo.obtener_vertices():
+        if vertice not in visitados:
+            if dfs_ciclo(vertice, -1):
+                return True
+            
+    return False
 
 
 # ============== ÁRBOLES BINARIOS ==============
@@ -97,7 +144,17 @@ def preorden(raiz: NodoArbol) -> list:
         Lista de valores en preorden
     """
     # TODO: Implementar
-    pass
+
+    resultado = []
+    def _recorrernodos(nodo):
+        if nodo is not None:
+            resultado.append(nodo.valor) #Agregamos el valor del nodo a la lista resultado
+            _recorrernodos(nodo.izquierdo) #Recorremos el subárbol izquierdo
+            _recorrernodos(nodo.derecho) #Recorremos el subárbol derecho
+    
+
+    _recorrernodos(raiz)
+    return resultado
 
 
 def inorden(raiz: NodoArbol) -> list:
@@ -111,7 +168,13 @@ def inorden(raiz: NodoArbol) -> list:
         Lista de valores en inorden
     """
     # TODO: Implementar
-    pass
+    resultado = []
+    def _recorrernodos(nodo):
+        if nodo is not None:
+            _recorrernodos(nodo.izquierdo) 
+            _recorrernodos(nodo.derecho) 
+            resultado.append(nodo.valor)
+    return resultado
 
 
 def postorden(raiz: NodoArbol) -> list:
@@ -125,7 +188,12 @@ def postorden(raiz: NodoArbol) -> list:
         Lista de valores en postorden
     """
     # TODO: Implementar
-    pass
+    resultado = []
+    def _recorrernodos(nodo):
+        if nodo is not None:
+            _recorrernodos(nodo.izquierdo) 
+            _recorrernodos(nodo.derecho) 
+            resultado.append(nodo.valor) 
 
 
 def nivel_orden(raiz: NodoArbol) -> list:
@@ -139,4 +207,24 @@ def nivel_orden(raiz: NodoArbol) -> list:
         Lista de valores nivel por nivel
     """
     # TODO: Implementar
-    pass
+    if raiz is None:
+        return []
+        
+    resultado = []
+    cola = [raiz] 
+    
+    while len(cola) > 0:
+     
+        nodo_actual = cola.pop(0)
+
+        resultado.append(nodo_actual.valor)
+        
+   
+        if nodo_actual.izquierdo is not None:
+            cola.append(nodo_actual.izquierdo)
+            
+      
+        if nodo_actual.derecho is not None:
+            cola.append(nodo_actual.derecho)
+            
+    return resultado
