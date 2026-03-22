@@ -172,8 +172,9 @@ def inorden(raiz: NodoArbol) -> list:
     def _recorrernodos(nodo):
         if nodo is not None:
             _recorrernodos(nodo.izquierdo) 
-            _recorrernodos(nodo.derecho) 
             resultado.append(nodo.valor)
+            _recorrernodos(nodo.derecho) 
+           
     _recorrernodos(raiz)
     return resultado
 
@@ -190,7 +191,7 @@ def postorden(raiz: NodoArbol) -> list:
     """
     # TODO: Implementar
     resultado = []
-    
+
     def _recorrernodos(nodo):
         if nodo is not None:
             _recorrernodos(nodo.izquierdo) 
