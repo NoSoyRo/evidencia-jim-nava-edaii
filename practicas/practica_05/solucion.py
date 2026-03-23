@@ -152,7 +152,7 @@ def niveles_bfs(grafo: Grafo, inicio: int) -> dict[int, int]:
     distancias = {inicio: 0}
     cola = [inicio]
     
-    while cola:
+    while len(cola) > 0:
         nodo = cola.pop(0)
         for vecino in grafo.obtener_vecinos(nodo):
             if vecino not in distancias:
