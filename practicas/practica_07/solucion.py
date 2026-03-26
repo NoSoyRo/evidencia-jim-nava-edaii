@@ -93,7 +93,7 @@ class BST:
                 return nodo.izquierdo
             else:
                 # Nodo con dos hijos: obtener el sucesor inorden
-                sucesor = self._minimo(nodo.derecho)
+                sucesor = self._minimo_nodo(nodo.derecho)
                 nodo.clave = sucesor.clave
                 nodo.derecho = self._eliminar_recursivo(nodo.derecho, sucesor.clave)
         return nodo
