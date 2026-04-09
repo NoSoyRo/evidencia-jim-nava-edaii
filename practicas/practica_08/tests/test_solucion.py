@@ -2,6 +2,11 @@ import pytest
 from pathlib import Path
 import csv
 import json
+import sys
+from pathlib import Path
+
+# Agregar el directorio raíz al path para las importaciones
+sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 # Importar las funciones de la solución del estudiante
 from practicas.practica_08.solucion import (
