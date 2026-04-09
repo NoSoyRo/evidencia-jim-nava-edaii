@@ -32,4 +32,4 @@ jobs:
 
     - name: Test with pytest
       run: |
-        pytest practicas/practica_08/tests/test_solucion.py
+        pytest ./tests/test_solucion.py
