@@ -41,7 +41,7 @@ def contar_palabras(archivo: str) -> int:
         Número de palabras
     """
     # TODO: Implementar
-    contador_palabras = 0
+    contador_palabras = -1
     with open(archivo, 'r', encoding='utf-8') as f:
         for linea in f:
             #separamos la linea en palabras con el metodo split y aumentamos el contado por cada palabra
