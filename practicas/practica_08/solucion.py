@@ -50,7 +50,7 @@ def contar_palabras(archivo: str) -> int:
     return contador_palabras
 
 
-def buscar_en_archivo(archivo: str, patron: str) -> List[int]:
+def buscar_en_archivo(archivo: str, patron: str) -> list[int]:
     """
     Busca un patrón y retorna los números de línea donde aparece.
     
