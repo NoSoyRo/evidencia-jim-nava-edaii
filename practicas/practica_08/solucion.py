@@ -20,7 +20,14 @@ def contar_lineas(archivo: str) -> int:
         Número de líneas
     """
     # TODO: Implementar
-    pass
+    #Abrimos el archivo para leerlo y en formato utf-8
+    contador = 0
+    with open(archivo, 'r', encoding='utf-8') as f:
+        #recorremos el archivo linea por linea y en cada iteracion aumentamos el contador en 1
+        for linea in f:
+            contador += 1
+       
+        return contador
 
 
 def contar_palabras(archivo: str) -> int:
@@ -34,7 +41,13 @@ def contar_palabras(archivo: str) -> int:
         Número de palabras
     """
     # TODO: Implementar
-    pass
+    contador_palabras = 0
+    with open(archivo, 'r', encoding='utf-8') as f:
+        for linea in f:
+            #separamos la linea en palabras con el metodo split y aumentamos el contado por cada palabra
+            palabras = linea.split()    
+            contador_palabras += len(palabras)
+    return contador_palabras
 
 
 def buscar_en_archivo(archivo: str, patron: str) -> list[int]:
@@ -49,8 +62,12 @@ def buscar_en_archivo(archivo: str, patron: str) -> list[int]:
         Lista de números de línea (1-indexed)
     """
     # TODO: Implementar
-    pass
-
+    lineas_encontradas = []
+    with open(archivo, 'r', encoding='utf-8') as f:
+        for i, linea in enumerate(f, start=1):
+            if patron in linea:
+                lineas_encontradas.append(i)  
+    return lineas_encontradas
 
 # ============== ARCHIVOS CSV ==============
 
@@ -66,7 +83,12 @@ def leer_csv(archivo: str) -> list[dict]:
         Lista de diccionarios con los datos
     """
     # TODO: Implementar
-    pass
+    resultados = [] 
+    with open(archivo, 'r', encoding='utf-8') as f:
+        lector = csv.DictReader(f)
+        for fila in lector:
+            resultados.append(fila)
+        return resultados
 
 
 def escribir_csv(archivo: str, datos: list[dict]) -> None:
@@ -78,7 +100,13 @@ def escribir_csv(archivo: str, datos: list[dict]) -> None:
         datos: Lista de diccionarios a escribir
     """
     # TODO: Implementar
-    pass
+    if not datos:
+        return  # No hay datos para escribir
+    with open(archivo, 'w', encoding='utf-8', newline='') as f:
+        campos = datos[0].keys()  # Usamos las claves del primer diccionario como encabezados
+        escritor = csv.DictWriter(f, fieldnames=campos)
+        escritor.writeheader()  # Escribimos los encabezados
+        escritor.writerows(datos)  # Escribimos las filas
 
 
 def filtrar_csv(archivo_entrada: str, archivo_salida: str, 
@@ -96,8 +124,18 @@ def filtrar_csv(archivo_entrada: str, archivo_salida: str,
         Número de filas que cumplen el criterio
     """
     # TODO: Implementar
-    pass
-
+    contador = 0
+    with open(archivo_entrada, 'r', encoding='utf-8') as f_entrada:
+        with open(archivo_salida, 'w', encoding='utf-8', newline='') as f_salida:
+            lector = csv.DictReader(f_entrada)
+            campos = lector.fieldnames
+            escritor = csv.DictWriter(f_salida, fieldnames=campos)
+            escritor.writeheader()
+            for fila in lector:
+                if fila.get(columna) == valor:
+                    escritor.writerow(fila)
+                    contador += 1
+    return contador
 
 # ============== ARCHIVOS JSON ==============
 
@@ -112,7 +150,9 @@ def leer_json(archivo: str) -> dict:
         Diccionario con el contenido del JSON
     """
     # TODO: Implementar
-    pass
+    with open(archivo, 'r', encoding='utf-8') as f:
+        datos = json.load(f)
+    return datos
 
 
 def escribir_json(archivo: str, datos: Any) -> None:
@@ -124,7 +164,8 @@ def escribir_json(archivo: str, datos: Any) -> None:
         datos: Datos a escribir (dict, list, etc.)
     """
     # TODO: Implementar
-    pass
+    with open(archivo, 'w', encoding='utf-8') as f:
+        json.dump(datos, f, indent=4, ensure_ascii=False)  # Escribimos con indentación para mejor legibilidad
 
 
 def merge_json(archivos: list[str], salida: str) -> None:
@@ -137,4 +178,10 @@ def merge_json(archivos: list[str], salida: str) -> None:
         salida: Ruta al archivo JSON de salida
     """
     # TODO: Implementar
-    pass
+    merged_data = {}
+    for archivo in archivos:
+        with open(archivo, 'r', encoding='utf-8') as f_entrada:
+            data = json.load(f_entrada)
+            merged_data.update(data)
+    with open(salida, 'w', encoding='utf-8') as f_salida:
+        json.dump(merged_data, f_salida, indent=4, ensure_ascii=False)
