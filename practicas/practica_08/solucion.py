@@ -69,6 +69,7 @@ def buscar_en_archivo(archivo: str, patron: str) -> list[int]:
                 lineas_encontradas.append(i)  
     return lineas_encontradas
 
+# 
 # ============== ARCHIVOS CSV ==============
 
 def leer_csv(archivo: str) -> list[dict]:
