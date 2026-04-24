@@ -70,41 +70,25 @@ def merge_archivos(archivos: list[str], salida: str) -> None:
     """
     # TODO: Implementar
     apuntadores_archivos = [open(ruta, 'r') for ruta in archivos]
-    
     try:
         with open(salida, 'w') as f_out:
             min_heap = []
-            
-            #Inicialización: Leemos la primera línea de cada archivo chunk
             for index, f_ptr in enumerate(apuntadores_archivos):
                 linea = f_ptr.readline()
                 if linea:
-                   
                     heapq.heappush(min_heap, (int(linea.strip()), index))
-                    
-    
             while min_heap:
-                
                 valor_minimo, file_index = heapq.heappop(min_heap)
-                
-                # Lo escribimos directamente al archivo final
                 f_out.write(f"{valor_minimo}\n")
-                
-          
                 siguiente_linea = apuntadores_archivos[file_index].readline()
-                
-             
                 if siguiente_linea:
-                    heapq.heappush(min_heap, (int(siguiente_linea.strip()), file_index))
-                    
-    finally:
-   
+                    heapq.heappush(min_heap, (int(siguiente_linea.strip()), file_index))           
+    finally:  
         for f_ptr in apuntadores_archivos:
             f_ptr.close()
 
 
-def external_merge_sort(archivo: str, salida: str, 
-                        memoria_mb: int = 100) -> None:
+def external_merge_sort(archivo: str, salida: str, memoria_mb: int = 100) -> None:
     """
     Ordena un archivo grande usando merge sort externo.
     
