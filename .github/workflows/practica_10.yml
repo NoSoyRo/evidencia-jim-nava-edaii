@@ -1,0 +1,52 @@
+name: CI - practica_10
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'practicas/practica_10/**'
+      - '.github/workflows/practica_10.yml'
+  pull_request:
+    branches: [ main, master ]
+    paths:
+      - 'practicas/practica_10/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11']
+
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-cov pytest-timeout
+
+      - name: Ejecutar tests
+        run: |
+          cd practicas/practica_10
+          pytest tests/ -v \
+            --cov=. \
+            --cov-report=term-missing \
+            --cov-report=html \
+            --tb=short \
+            -m "not slow"
+        timeout-minutes: 15
+
+      - name: Subir reporte de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-practica-10
+          path: practicas/practica_10/htmlcov/
+          retention-days: 30
