@@ -69,6 +69,15 @@ def merge_archivos(archivos: list[str], salida: str) -> None:
         salida: Ruta al archivo de salida
     """
     # TODO: Implementar
+    if len(archivos) == 1:
+        with open(archivos[0], 'r') as f_in:
+            numeros = [int(line.strip()) for line in f_in if line.strip()]
+        numeros.sort()
+        with open(salida, 'w') as f_out:
+            for num in numeros:
+                f_out.write(f"{num}\n")
+        return
+
     apuntadores_archivos = [open(ruta, 'r') for ruta in archivos]
     try:
         with open(salida, 'w') as f_out:
