@@ -43,7 +43,7 @@ def dividir_archivo(archivo: str, chunk_size: int,
                 chunk.sort()
                 
                 nombre_archivo = f"chunk_{contador_chunks}.txt"
-                ruta_cunk = os.path.join(directorio_temp, nombre_archivo)
+                ruta_chunk = os.path.join(directorio_temp, nombre_archivo)
                 with open(ruta_chunk, 'w') as f_out:
                     for num in chunk:
                         f_out.write(f"{num}\n")
