@@ -163,12 +163,20 @@ def comparar_rendimiento(n: int) -> dict:
         speedup = tiempo_secuencial / tiempo_paralelo
     else:
         speedup = 0.0
+    
+    num_primos = len([p for p in range(2, n) if es_primo(p)])  # or however you calculate it
+    
     return {
-        "n": n,
-        "tiempo_secuencial": tiempo_secuencial,
-        "tiempo_paralelo": tiempo_paralelo,
-        "speedup": speedup
+        'n': n,
+        'num_primos': num_primos,  # ADD THIS LINE
+        'tiempo_secuencial': tiempo_secuencial,
+        'tiempo_paralelo': tiempo_paralelo,
+        'speedup': speedup
     }
+
+
+
+  
 
 
 if __name__ == "__main__":
