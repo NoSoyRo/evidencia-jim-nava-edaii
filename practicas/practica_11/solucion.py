@@ -26,7 +26,13 @@ def descargar_url(url: str) -> tuple[str, int]:
         Tupla (url, tamaño_en_bytes)
     """
     # TODO: Implementar
-    pass
+    try:
+        with urllib.request.urlopen(url) as response:
+            contenido = response.read()
+            return (url, len(contenido))
+    except Exception as e:
+
+        return (url, 0)
 
 
 def descargar_paralelo(urls: list[str], max_workers: int = 5) -> list[tuple]:
@@ -41,7 +47,13 @@ def descargar_paralelo(urls: list[str], max_workers: int = 5) -> list[tuple]:
         Lista de (url, tamaño) para cada URL
     """
     # TODO: Implementar usando ThreadPoolExecutor
-    pass
+    resultados = []
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+       
+        for resultado in executor.map(descargar_url, urls):
+            resultados.append(resultado)
+            
+    return resultados
 
 
 # ============== PROCESSPOOLEXECUTOR PARA CPU ==============
@@ -57,7 +69,16 @@ def factorizar(n: int) -> list[int]:
         Lista de factores primos
     """
     # TODO: Implementar
-    pass
+    factores = []
+    d = 2
+    while d * d <= n:
+        while (n % d) == 0:
+            factores.append(d)
+            n //= d
+        d += 1
+    if n > 1:
+        factores.append(n)
+    return factores
 
 
 def factorizar_paralelo(numeros: list[int], max_workers: int = 4) -> dict:
@@ -72,7 +93,13 @@ def factorizar_paralelo(numeros: list[int], max_workers: int = 4) -> dict:
         Diccionario {numero: [factores]}
     """
     # TODO: Implementar usando ProcessPoolExecutor
-    pass
+    resultados = {}
+    with ProcessPoolExecutor(max_workers=max_workers) as executor:
+        # zip nos ayuda a empatar el número original con su resultado del map
+        for numero, factores in zip(numeros, executor.map(factorizar, numeros)):
+            resultados[numero] = factores
+            
+    return resultados
 
 
 # ============== MANEJO DE FUTUROS ==============
@@ -91,7 +118,12 @@ def ejecutar_con_timeout(funcion: Callable, args: tuple,
         Resultado de la función o None si se agota el tiempo
     """
     # TODO: Implementar
-    pass
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        futuro = executor.submit(funcion, *args)
+        try:
+            return futuro.result(timeout=timeout)
+        except TimeoutError:
+            return None
 
 
 def ejecutar_batch_con_progreso(tareas: list[tuple[Callable, tuple]], 
@@ -107,7 +139,19 @@ def ejecutar_batch_con_progreso(tareas: list[tuple[Callable, tuple]],
         Lista de resultados
     """
     # TODO: Implementar usando as_completed
-    pass
+    resultados = []
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        # Mandamos todas las tareas al pool
+        futuros = [executor.submit(func, *args) for func, args in tareas]
+        
+        total_tareas = len(tareas)
+        # as_completed nos va dando los futuros conforme van terminando (sin importar el orden inicial)
+        for i, futuro in enumerate(as_completed(futuros), start=1):
+            resultados.append(futuro.result())
+            # Imprimimos el progreso en consola
+            print(f"Progreso: {i}/{total_tareas} tareas completadas...")
+            
+    return resultados
 
 
 if __name__ == "__main__":
