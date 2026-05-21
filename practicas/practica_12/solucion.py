@@ -8,6 +8,12 @@ from typing import Callable
 import re
 
 
+def _map_documento_indice(par: tuple[str, str]) -> list[tuple[str, str]]:
+    nombre_doc, contenido = par
+    palabras_unicas = set(token for token, _ in map_function(contenido))
+    return [(palabra, nombre_doc) for palabra in palabras_unicas]
+
+
 # ============== MAP-REDUCE BÁSICO ==============
 
 def map_function(documento: str) -> list[tuple[str, int]]:
@@ -20,8 +26,8 @@ def map_function(documento: str) -> list[tuple[str, int]]:
     Returns:
         Lista de tuplas (palabra, 1)
     """
-    # TODO: Implementar
-    pass
+    tokens = re.findall(r"\w+", documento.lower())
+    return [(token, 1) for token in tokens]
 
 
 def reduce_function(pares: list[tuple[str, int]]) -> dict[str, int]:
@@ -34,8 +40,10 @@ def reduce_function(pares: list[tuple[str, int]]) -> dict[str, int]:
     Returns:
         Diccionario {palabra: conteo_total}
     """
-    # TODO: Implementar
-    pass
+    acumulado: defaultdict[str, int] = defaultdict(int)
+    for palabra, conteo in pares:
+        acumulado[palabra] += conteo
+    return dict(acumulado)
 
 
 def map_reduce(documentos: list[str], num_workers: int = 4) -> dict[str, int]:
@@ -49,8 +57,14 @@ def map_reduce(documentos: list[str], num_workers: int = 4) -> dict[str, int]:
     Returns:
         Diccionario {palabra: conteo_total}
     """
-    # TODO: Implementar
-    pass
+    if not documentos:
+        return {}
+
+    with Pool(processes=num_workers) as pool:
+        pares_por_documento = pool.map(map_function, documentos)
+
+    pares = [par for grupo in pares_por_documento for par in grupo]
+    return reduce_function(pares)
 
 
 # ============== ANÁLISIS DE LOGS ==============
@@ -66,8 +80,13 @@ def map_logs(linea: str) -> tuple[str, dict]:
     Returns:
         Tupla (ip, {requests: 1, bytes: n})
     """
-    # TODO: Implementar
-    pass
+    partes = linea.strip().split()
+    if not partes:
+        raise ValueError("La línea de log está vacía")
+
+    ip = partes[0]
+    bytes_transferidos = int(partes[-1])
+    return ip, {"requests": 1, "bytes": bytes_transferidos}
 
 
 def reduce_logs(datos: list[tuple[str, dict]]) -> dict[str, dict]:
@@ -80,8 +99,13 @@ def reduce_logs(datos: list[tuple[str, dict]]) -> dict[str, dict]:
     Returns:
         {ip: {total_requests, total_bytes}}
     """
-    # TODO: Implementar
-    pass
+    acumulado: dict[str, dict[str, int]] = defaultdict(lambda: {"total_requests": 0, "total_bytes": 0})
+
+    for ip, stats in datos:
+        acumulado[ip]["total_requests"] += stats.get("requests", 0)
+        acumulado[ip]["total_bytes"] += stats.get("bytes", 0)
+
+    return dict(acumulado)
 
 
 def analizar_logs(archivo_log: str, num_workers: int = 4) -> dict:
@@ -95,8 +119,16 @@ def analizar_logs(archivo_log: str, num_workers: int = 4) -> dict:
     Returns:
         Estadísticas por IP
     """
-    # TODO: Implementar
-    pass
+    with open(archivo_log, "r", encoding="utf-8") as archivo:
+        lineas = [linea.strip() for linea in archivo if linea.strip()]
+
+    if not lineas:
+        return {}
+
+    with Pool(processes=num_workers) as pool:
+        datos = pool.map(map_logs, lineas)
+
+    return reduce_logs(datos)
 
 
 # ============== ÍNDICE INVERTIDO ==============
@@ -113,8 +145,20 @@ def crear_indice_invertido(documentos: dict[str, str],
     Returns:
         {palabra: [docs donde aparece]}
     """
-    # TODO: Implementar
-    pass
+    if not documentos:
+        return {}
+
+    items = list(documentos.items())
+
+    with Pool(processes=num_workers) as pool:
+        pares_por_documento = pool.map(_map_documento_indice, items)
+
+    indice: defaultdict[str, set[str]] = defaultdict(set)
+    for pares in pares_por_documento:
+        for palabra, nombre_doc in pares:
+            indice[palabra].add(nombre_doc)
+
+    return {palabra: sorted(documentos_asociados) for palabra, documentos_asociados in indice.items()}
 
 
 def buscar_en_indice(indice: dict[str, list[str]], query: str) -> list[str]:
@@ -128,8 +172,19 @@ def buscar_en_indice(indice: dict[str, list[str]], query: str) -> list[str]:
     Returns:
         Lista de documentos que contienen todas las palabras
     """
-    # TODO: Implementar
-    pass
+    palabras = re.findall(r"\w+", query.lower())
+    if not palabras:
+        return []
+
+    conjuntos = []
+    for palabra in palabras:
+        documentos = indice.get(palabra)
+        if not documentos:
+            return []
+        conjuntos.append(set(documentos))
+
+    coincidencias = set.intersection(*conjuntos)
+    return sorted(coincidencias)
 
 
 if __name__ == "__main__":
